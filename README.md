@@ -1,0 +1,1 @@
+# FireScope-Multimodal-Wildfire-Intelligence
