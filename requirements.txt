@@ -1,0 +1,41 @@
+# Data Processing
+numpy
+pandas
+scipy
+statsmodels
+
+# Machine Learning
+scikit-learn
+xgboost
+imbalanced-learn
+
+# Computer Vision
+torch
+torchvision
+segmentation-models-pytorch
+opencv-python-headless
+Pillow
+albumentations
+
+# Geospatial Analytics
+geopandas
+shapely
+folium
+
+# Visualisation
+matplotlib
+seaborn
+plotly
+
+# Explainable AI
+shap
+
+# MLOps
+mlflow
+
+# Testing
+pytest
+
+# Configuration
+pyyaml
+python-dotenv
