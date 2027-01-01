@@ -1,585 +1,162 @@
 # FireScope: Multimodal Wildfire Intelligence
-
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-red)
-![Computer Vision](https://img.shields.io/badge/CV-Semantic%20Segmentation-orange)
+![Machine Learning](https://img.shields.io/badge/ML-LightGBM%20%7C%20Random%20Forest-green)
+![Computer Vision](https://img.shields.io/badge/CV-U--Net%20%7C%20ResNet34-orange)
 ![MLflow](https://img.shields.io/badge/MLOps-MLflow-blue)
-![Tableau](https://img.shields.io/badge/BI-Tableau-blue)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Delta Lake](https://img.shields.io/badge/Storage-Delta%20Lake-blue)
+![Unity Catalog](https://img.shields.io/badge/Governance-Unity%20Catalog-purple)
+![Dashboard](https://img.shields.io/badge/BI-Databricks%20Dashboard-red)
 
----
+## Project Overview
 
-## 1. Project Overview
+Wildfire monitoring extends beyond detecting active fires. Understanding
+fire intensity, identifying smoke-affected regions, and analysing
+historical patterns are essential for developing more comprehensive
+wildfire intelligence systems. However, extracting meaningful insights
+from large-scale satellite observations and imagery requires scalable
+data processing and complementary machine learning techniques.
 
-FireScope is a cloud-based wildfire intelligence platform integrating
-satellite imagery, statistical modelling, geospatial analytics and
-classical machine learning.
+**FireScope** is an end-to-end, cloud-based wildfire intelligence
+project built on Databricks. Using NASA FIRMS and NOAA SmokeViz
+datasets, the project explores fire radiative power prediction and
+smoke segmentation through machine learning and computer vision.
 
-The project combines two complementary satellite datasets to develop
-a computer vision pipeline for smoke segmentation and a predictive
-analytics pipeline for fire intensity classification.
+The project integrates data engineering, predictive modelling,
+MLOps, and interactive visualisation within a unified cloud
+architecture. It provides a reproducible foundation for researchers
+and practitioners to explore satellite-based wildfire modelling,
+evaluate complementary analytical approaches, and extend the pipeline
+towards more advanced wildfire intelligence applications.
 
-Using Databricks, MLflow and Tableau, FireScope connects cloud data
-engineering, machine learning and interactive business intelligence
-within a reproducible analytical workflow.
+## Project Objectives
 
----
+- Model fire radiative power using satellite-derived observations.
+- Segment smoke regions using deep learning and satellite imagery.
+- Establish a scalable and reproducible cloud-based ML pipeline.
+- Translate model outputs into interpretable visual analytics.
 
-## 2. Problem Statement
-
-Wildfires pose significant challenges to environmental monitoring,
-emergency response and resource allocation.
-
-Although satellite systems continuously collect observations of
-active fires and smoke plumes, these observations are often
-analysed independently, limiting the ability to derive integrated
-spatial and statistical insights.
-
-Traditional fire monitoring approaches primarily focus on
-identifying active fire locations. However, understanding the
-geographical distribution of smoke, historical fire activity and
-fire intensity requires a combination of visual intelligence,
-statistical analysis and machine learning.
-
-FireScope addresses this challenge by developing a unified
-analytical platform that transforms raw satellite observations
-into interpretable geospatial intelligence.
-
-### Research Questions
-
-- Can computer vision identify wildfire smoke at pixel-level resolution?
-- Can classical ML models classify fire intensity using historical,
-  geographical and temporal features?
-- What spatial and statistical patterns characterise wildfire activity?
-- How can satellite-derived observations be translated into
-  interactive decision-support insights?
-
----
-
-## 3. Target Users
-
-| Target User | Application |
-|---|---|
-| Environmental Agencies | Monitoring regional wildfire activity |
-| Wildfire Researchers | Analysing spatial and temporal fire patterns |
-| Emergency Management Analysts | Supporting situational awareness |
-| Satellite Monitoring Teams | Identifying and analysing smoke plumes |
-| Environmental Data Scientists | Evaluating predictive models and satellite-derived features |
-
----
-
-## 4. Project Impact
-
-FireScope aims to demonstrate how satellite observations can be
-transformed into actionable environmental intelligence.
-
-### Environmental Monitoring
-- Identify geographical concentrations of active fire detections.
-- Analyse seasonal and regional wildfire patterns.
-- Quantify smoke coverage through semantic segmentation.
-
-### Decision Support
-- Visualise regional fire intensity distributions.
-- Identify historically high-activity geographical areas.
-- Support prioritisation of further investigation and monitoring.
-
-### Machine Learning
-- Evaluate classical ML models for fire intensity classification.
-- Extract interpretable visual and geospatial features.
-- Investigate relationships between geographical, temporal
-  and fire intensity characteristics.
-
-### Cloud Analytics
-- Develop reproducible cloud-based data pipelines.
-- Enable scalable data processing and model experimentation.
-- Deliver interactive analytical insights through business intelligence.
-
-The platform is intended as a research and analytical
-decision-support prototype rather than an operational
-emergency warning system.
-
----
-
-## 5. Project Objectives
-
-- Detect wildfire smoke using semantic segmentation.
-- Perform statistical and geospatial analysis of wildfire activity.
-- Classify fire intensity using classical machine learning.
-- Integrate satellite-derived observations through spatial analysis.
-- Build cloud-based data pipelines using Databricks.
-- Track model experiments and evaluation using MLflow.
-- Develop an interactive Tableau intelligence dashboard.
-
----
-
-## 6. Datasets
-
-### Dataset 1: SmokeViz
-
-Satellite imagery and pixel-level smoke annotations for
-computer vision modelling.
-
-**Features:**
-- RGB satellite imagery
-- Smoke segmentation masks
-- Smoke density annotations
-- Image acquisition metadata
-
-**Purpose:** Semantic segmentation and visual feature extraction.
-
-Source: [SmokeViz](https://github.com/reykoki/SmokeViz)
-
-### Dataset 2: NASA FIRMS
-
-Historical satellite-derived active fire and thermal anomaly
-observations.
-
-**Features:**
-- Latitude and longitude
-- Acquisition date and time
-- Fire radiative power (FRP)
-- Brightness temperature
-- Detection confidence
-- Satellite and instrument information
-
-**Purpose:** Statistical analysis, geospatial analytics and
-fire intensity classification.
-
-Source: [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/download/)
-
-### Geographical Scope
-
-California, USA.
-
-A geographically restricted subset of both datasets will be
-used to maintain computational feasibility.
-
----
-
-## 7. System Architecture
+## End-to-End Project Workflow
 
 ```mermaid
 flowchart TD
-    A[SmokeViz] --> C[Databricks Lakehouse]
-    B[NASA FIRMS] --> C
 
-    C --> D[Bronze - Raw Data]
-    D --> E[Silver - Cleaned Data]
-    E --> F[Gold - Feature Tables]
+    subgraph DS["1. Data Sources"]
+        A["NASA FIRMS<br/>VIIRS Satellite Observations<br/>California | 2020–2023<br/>503,872 records"]
+        B["NOAA SmokeViz<br/>Satellite Images and Masks<br/>2020–2023 | 1,500 image-mask pairs<br/>Light, Medium, Heavy Smoke"]
+    end
 
-    F --> G[U-Net Smoke Segmentation]
-    F --> H[Statistical and Spatial Analysis]
+    subgraph DE["2. Data Engineering | Databricks Lakehouse"]
+        C["Bronze Layer<br/>Raw Data Ingestion<br/>Apache Spark + Delta Lake"]
+        D["Silver Layer<br/>Data Validation and Cleaning<br/>Standardised Schema"]
+        E["Gold Layer<br/>Aggregated Analytical Tables<br/>Monthly and Seasonal Fire Activity"]
+        C --> D --> E
+    end
 
-    H --> I[Classical ML Classification]
-    G --> J[Visual Feature Extraction]
+    A --> C
+    B --> C
 
-    J --> K[Geospatial Intelligence]
-    I --> K
+    subgraph ML["3A. Machine Learning | Fire Radiative Power Prediction"]
+        F["Feature Engineering<br/>Structured FIRMS Observations<br/>Log-transformed FRP Target"]
+        G["Train and Test Split<br/>Shared Data Splits Across Models"]
+        H["Random Forest Regressor"]
+        I["LightGBM Regressor"]
+        J["Model Evaluation<br/>Mean Absolute Error"]
+        K["Best Model: LightGBM<br/>Test MAE: 5.0713 MW"]
 
-    G --> L[MLflow]
-    I --> L
+        F --> G
+        G --> H
+        G --> I
+        H --> J
+        I --> J
+        J --> K
+    end
 
-    K --> M[Tableau Dashboard]
-    L --> M
+    subgraph CV["3B. Computer Vision | Smoke Segmentation"]
+        L["Image and Mask Preparation<br/>256 x 256 x 3 Images<br/>1,500 Labelled Pairs"]
+        M["Dataset Split<br/>Training: 1,050<br/>Validation: 225<br/>Testing: 225"]
+        N["U-Net Architecture<br/>Pretrained ResNet34 Encoder<br/>Frozen Encoder + Trainable Decoder"]
+        O["Model Training<br/>3 Epochs | Batch Size: 8<br/>Learning Rate: 0.0001<br/>BCEWithLogitsLoss"]
+        P["Model Evaluation<br/>IoU: 0.4761<br/>Dice Score: 0.6451"]
+
+        L --> M --> N --> O --> P
+    end
+
+    D --> F
+    D --> L
+
+    subgraph MO["4. MLOps | MLflow and Unity Catalog"]
+        Q["Experiment Tracking<br/>Parameters, Metrics and Artifacts"]
+        R["Model Registry<br/>Versioned Model Registration"]
+        S["Batch Inference<br/>Registered Models"]
+        T["Delta Tables<br/>Prediction Outputs"]
+
+        Q --> R --> S --> T
+    end
+
+    K --> Q
+    P --> Q
+
+    subgraph VI["5. Visualisation and Intelligence"]
+        U["Databricks Dashboard"]
+        V["Historical Fire Activity"]
+        W["Geographical Fire Distribution"]
+        X["Seasonal and Monthly Trends"]
+        Y["Model Prediction Insights"]
+
+        U --> V
+        U --> W
+        U --> X
+        U --> Y
+    end
+
+    E --> U
+    T --> U
+
+    classDef source fill:#e3f2fd,stroke:#1976d2,color:#111;
+    classDef engineering fill:#fff3e0,stroke:#ef6c00,color:#111;
+    classDef ml fill:#e8f5e9,stroke:#388e3c,color:#111;
+    classDef cv fill:#f3e5f5,stroke:#8e24aa,color:#111;
+    classDef ops fill:#e0f2f1,stroke:#00897b,color:#111;
+    classDef viz fill:#fce4ec,stroke:#c2185b,color:#111;
+
+    class A,B source;
+    class C,D,E engineering;
+    class F,G,H,I,J,K ml;
+    class L,M,N,O,P cv;
+    class Q,R,S,T ops;
+    class U,V,W,X,Y viz;
 ```
 
----
+### Workflow Summary
 
-## 8. Computer Vision
-
-### Satellite Smoke Segmentation
-
-A semantic segmentation model will identify smoke regions
-within satellite imagery at pixel-level resolution.
-
-Unlike conventional image classification, semantic segmentation
-provides spatial information about the extent and distribution
-of smoke.
-
-### Model Architecture
-
-| Component | Technology |
-|---|---|
-| Architecture | U-Net |
-| Encoder | ResNet18 |
-| Framework | PyTorch |
-| Learning | Transfer Learning |
-| Loss | Binary Cross-Entropy + Dice Loss |
-| Tracking | MLflow |
-
-### Image Preprocessing
-
-- Image normalisation
-- Image resizing
-- Binary mask generation
-- Data augmentation
-- Class imbalance handling
-- Event-based dataset splitting
-
-### Visual Feature Extraction
-
-- Smoke-covered area
-- Smoke coverage percentage
-- Spatial distribution of smoke
-- Predicted segmentation masks
-
-### Evaluation Metrics
-
-- Intersection over Union (IoU)
-- Dice coefficient
-- Precision
-- Recall
-- F1-score
-
-### Expected Outputs
-
-- Original satellite image
-- Ground-truth segmentation mask
-- Predicted segmentation mask
-- Smoke segmentation overlay
-- Estimated smoke coverage percentage
-
----
-
-## 9. Statistical and Geospatial Analytics
-
-Historical fire observations will be analysed to identify
-spatial, temporal and intensity-related patterns.
-
-### Exploratory Data Analysis
-
-- Seasonal wildfire activity
-- Monthly fire detection frequency
-- Regional fire intensity distribution
-- Daytime versus nighttime detections
-- Fire radiative power distribution
-- Geographical hotspot concentration
-
-### Statistical Modelling
-
-- Descriptive statistics
-- Pearson and Spearman correlation
-- Hypothesis testing
-- Distribution analysis
-- Feature selection
-- Regional intensity comparisons
-
-### Geospatial Analytics
-
-- Geographical grid aggregation
-- Spatial hotspot analysis
-- DBSCAN clustering
-- Regional fire activity mapping
-
----
-
-## 10. Classical Machine Learning
-
-### Fire Intensity Classification
-
-The objective is to classify observed fire detections into
-low, medium and high intensity categories.
-
-Intensity categories will be defined using training-set
-fire radiative power (FRP) thresholds.
-
-### Feature Engineering
-
-- Latitude and longitude
-- Month and day of year
-- Day/night indicator
-- Historical regional detection frequency
-- Historical regional FRP statistics
-- Spatial hotspot density
-
-Current FRP and other target-defining measurements will be
-excluded from model predictors to prevent target leakage.
-
-Historical features will use only observations available
-before the prediction timestamp.
-
-### Model Benchmarking
-
-| Model | Purpose |
-|---|---|
-| Logistic Regression | Interpretable baseline |
-| Random Forest | Nonlinear relationship modelling |
-| XGBoost | Gradient boosting benchmark |
-
-### Evaluation Metrics
-
-- Macro F1-score
-- Balanced accuracy
-- Precision
-- Recall
-- Confusion matrix
-
-### Validation Strategy
-
-- Temporal holdout validation
-- Training-only feature transformations
-- Class imbalance assessment
-- Historical feature construction
-
-### Explainable Machine Learning
-
-SHAP will be used to investigate:
-
-- Global feature importance
-- Individual prediction explanations
-- Geographical feature contributions
-- Temporal and historical feature contributions
-
----
-
-## 11. Multimodal Intelligence
-
-Satellite-derived smoke features and historical fire
-observations will be aligned using geographical coordinates
-and acquisition timestamps where available.
-
-The integration will support:
-
-- Smoke and fire hotspot visualisation
-- Spatial comparison of smoke and fire detections
-- Regional wildfire activity analysis
-- Joint visual and statistical intelligence
-
-Computer vision and tabular models will be evaluated
-independently to maintain methodological reliability.
-
----
-
-## 12. Cloud Data Engineering
-
-The data pipeline will be implemented using Databricks
-Free Edition and Delta Lake.
-
-### Medallion Architecture
-
-#### Bronze Layer — Raw Data
-- Raw FIRMS observations
-- Satellite image metadata
-- Source data preservation
-
-#### Silver Layer — Processed Data
-- Data cleaning
-- Timestamp standardisation
-- Coordinate validation
-- Duplicate removal
-- Spatial alignment
-
-#### Gold Layer — Analytical Data
-- Engineered features
-- Aggregated geographical observations
-- Model-ready datasets
-- Dashboard-ready tables
-
-### Technologies
-
-- Databricks
-- PySpark
-- Spark SQL
-- Delta Lake
-- Python
-
----
-
-## 13. MLOps
-
-MLflow will support reproducible experimentation and
-model lifecycle tracking.
-
-### Implementation
-
-- Experiment tracking
-- Hyperparameter logging
-- Evaluation metric logging
-- Model artifact storage
-- Model versioning
-- Batch inference
-- Data quality validation
-
----
-
-## 14. Business Intelligence
-
-An interactive Tableau Public dashboard will communicate
-wildfire observations and model outputs.
-
-### Wildfire Overview
-- Geospatial fire detection map
-- Monthly activity trends
-- Regional intensity distribution
-- Fire radiative power analysis
-
-### Computer Vision Insights
-- Satellite imagery
-- Smoke segmentation overlays
-- Smoke coverage statistics
-- Segmentation performance
-
-### Model Intelligence
-- Model benchmarking
-- Feature importance
-- Classification performance
-- Observed versus predicted intensity
-
----
-
-## 15. Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Programming | Python, SQL |
-| Cloud | Databricks Free Edition |
-| Data Engineering | PySpark, Delta Lake |
-| Statistical Modelling | SciPy, Statsmodels |
-| Classical ML | Scikit-learn, XGBoost |
-| Computer Vision | PyTorch, U-Net, ResNet18 |
-| Geospatial Analytics | GeoPandas, DBSCAN |
-| Explainable AI | SHAP |
-| MLOps | MLflow |
-| Business Intelligence | Tableau Public |
-| Version Control | Git, GitHub |
-
----
-
-## 16. Repository Structure
-
-```text
-firescope/
-│
-├── README.md
-├── requirements.txt
-├── .gitignore
-│
-├── configs/
-│   └── config.yaml
-│
-├── data/
-│   └── samples/
-│
-├── notebooks/
-│   ├── 01_data_ingestion.ipynb
-│   ├── 02_statistical_analysis.ipynb
-│   ├── 03_geospatial_analysis.ipynb
-│   ├── 04_smoke_segmentation.ipynb
-│   ├── 05_feature_engineering.ipynb
-│   └── 06_ml_benchmarking.ipynb
-│
-├── src/
-│   ├── ingestion/
-│   ├── preprocessing/
-│   ├── computer_vision/
-│   ├── features/
-│   ├── models/
-│   └── evaluation/
-│
-├── pipelines/
-│   ├── data_pipeline.py
-│   ├── training_pipeline.py
-│   └── inference_pipeline.py
-│
-├── dashboards/
-│   └── screenshots/
-│
-├── artifacts/
-│   └── figures/
-│
-└── tests/
-```
-
----
-
-## 17. Model Results
-
-### Computer Vision
-
-| Model | IoU | Dice | Precision | Recall |
-|---|---|---|---|---|
-| U-Net + ResNet18 | TBD | TBD | TBD | TBD |
-
-### Classical Machine Learning
-
-| Model | Macro F1 | Balanced Accuracy |
+| Stage | Technologies | Output |
 |---|---|---|
-| Logistic Regression | TBD | TBD |
-| Random Forest | TBD | TBD |
-| XGBoost | TBD | TBD |
+| Data Ingestion | Apache Spark, Databricks | Raw satellite observations and imagery |
+| Data Engineering | Delta Lake, PySpark | Cleaned and aggregated datasets |
+| Machine Learning | Random Forest, LightGBM | Fire radiative power predictions |
+| Computer Vision | U-Net, ResNet34, PyTorch | Smoke segmentation masks |
+| MLOps | MLflow, Unity Catalog | Registered models and batch predictions |
+| Visualisation | Databricks Dashboard | Interactive wildfire intelligence |
 
-Results will be updated following model training
-and independent evaluation.
+### Architectural Design
 
----
+FireScope follows a **multimodal architecture** with two independent
+modelling pipelines. Structured satellite observations are used
+for fire radiative power regression, while satellite imagery is
+used for pixel-level smoke segmentation.
 
-## 18. Implementation Roadmap
+Both pipelines share a cloud-based data engineering and MLOps
+infrastructure. The datasets are not directly joined at the
+wildfire-event level, as a verified common event identifier is
+not available.
 
-- [ ] Databricks workspace configuration
-- [ ] Dataset ingestion and validation
-- [ ] Statistical and geospatial analysis
-- [ ] U-Net smoke segmentation
-- [ ] Feature engineering
-- [ ] Classical ML benchmarking
-- [ ] MLflow experiment tracking
-- [ ] Geospatial data integration
-- [ ] Tableau dashboard development
-- [ ] Final documentation
+The architecture provides a foundation for future spatiotemporal
+data fusion and integrated wildfire intelligence research.
 
----
+- **Production-Oriented ML:** Integrates experiment tracking, model
+  registration, batch inference, and interactive visualisation into
+  an end-to-end MLOps workflow.
 
-## 19. Limitations
-
-- Satellite detections are affected by observation frequency,
-  cloud cover and sensor limitations.
-- Smoke and active fire detections may differ in spatial
-  and temporal resolution.
-- Fire intensity classification does not represent
-  future wildfire occurrence probability.
-- Results are restricted to the selected geographical region.
-- Cloud training is subject to free-tier compute limits.
-
----
-
-## 20. Expected Deliverables
-
-- Cloud-based wildfire data pipeline
-- Satellite smoke segmentation model
-- Statistical and geospatial analysis
-- Classical ML classification benchmarks
-- MLflow experiment tracking
-- Interactive Tableau dashboard
-- Reproducible GitHub repository
-
----
-
-## 21. Disclaimer
-
-FireScope is an independent educational and research project.
-
-It is not an operational wildfire detection or emergency
-warning system and should not be used for emergency
-decision-making.
-
-All datasets belong to their respective providers.
-
----
-
-## 22. Author
-
-**Disha Ghosh**
-
-Data Science | Statistical Modelling | Machine Learning |
-Computer Vision | Cloud Analytics
-
----
-
-## 23. Project Timeline
-
-**Project Status:** In Development
-
-**Tentative Project Completion Date:** 31st December 2026
-
----
-
-*From satellite observations to actionable wildfire intelligence.*
+- **Decision Support:** Presents historical wildfire patterns and
+  model-generated insights through an interactive dashboard.
