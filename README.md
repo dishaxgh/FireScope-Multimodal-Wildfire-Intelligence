@@ -42,14 +42,14 @@ towards more advanced wildfire intelligence applications.
 flowchart TD
 
     subgraph DS["1. Data Sources"]
-        A["NASA FIRMS<br/>VIIRS Satellite Observations<br/>California | 2020–2023<br/>503,872 records"]
-        B["NOAA SmokeViz<br/>Satellite Images and Masks<br/>2020–2023 | 1,500 image-mask pairs<br/>Light, Medium, Heavy Smoke"]
+        A["NASA FIRMS<br/>VIIRS Satellite Observations: <br/>California | 2020–2023<br/>503,872 records"]
+        B["NOAA SmokeVi<br/>Satellite Images and Masks: <br/>2020–2023 | 1,500 image-mask pairs<br/>Light, Medium, Heavy Smoke"]
     end
 
     subgraph DE["2. Data Engineering | Databricks Lakehouse"]
-        C["Bronze Layer<br/>Raw Data Ingestion<br/>Apache Spark + Delta Lake"]
-        D["Silver Layer<br/>Data Validation and Cleaning<br/>Standardised Schema"]
-        E["Gold Layer<br/>Aggregated Analytical Tables<br/>Monthly and Seasonal Fire Activity"]
+        C["Bronze Layer: <br/>Raw Data Ingestion<br/>Apache Spark + Delta Lake"]
+        D["Silver Layer: <br/>Data Validation and Cleaning<br/>Standardised Schema"]
+        E["Gold Layer: <br/>Aggregated Analytical Tables<br/>Monthly and Seasonal Fire Activity"]
         C --> D --> E
     end
 
@@ -57,27 +57,25 @@ flowchart TD
     B --> C
 
     subgraph ML["3A. Machine Learning | Fire Radiative Power Prediction"]
-        F["Feature Engineering<br/>Structured FIRMS Observations<br/>Log-transformed FRP Target"]
+        F["Feature Engineering: <br/>Structured FIRMS Observations and <br/>Log-transformed FRP Target"]
         G["Train and Test Split<br/>Shared Data Splits Across Models"]
         H["Random Forest Regressor"]
         I["LightGBM Regressor"]
-        J["Model Evaluation<br/>Mean Absolute Error"]
-        K["Best Model: LightGBM<br/>Test MAE: 5.0713 MW"]
+        J["Model Evaluation Metrics: <br/>Mean Absolute Error"]
 
         F --> G
         G --> H
         G --> I
         H --> J
         I --> J
-        J --> K
     end
 
     subgraph CV["3B. Computer Vision | Smoke Segmentation"]
-        L["Image and Mask Preparation<br/>256 x 256 x 3 Images<br/>1,500 Labelled Pairs"]
-        M["Dataset Split<br/>Training: 1,050<br/>Validation: 225<br/>Testing: 225"]
-        N["U-Net Architecture<br/>Pretrained ResNet34 Encoder<br/>Frozen Encoder + Trainable Decoder"]
-        O["Model Training<br/>3 Epochs | Batch Size: 8<br/>Learning Rate: 0.0001<br/>BCEWithLogitsLoss"]
-        P["Model Evaluation<br/>IoU: 0.4761<br/>Dice Score: 0.6451"]
+        L["Image and Mask Preparation: <br/>256 x 256 x 3 Images<br/>1,500 Labelled Pairs"]
+        M["Dataset Split: <br/>Training: 1,050<br/>Validation: 225<br/>Testing: 225"]
+        N["U-Net Architecture: <br/>ResNet34 Encoder<br/>ImageNet Pretrained Weights<br/>Frozen Encoder + Trainable Decoder"]
+        O["Model Training: <br/>3 Epochs | Batch Size: 8<br/>Learning Rate: 0.0001<br/>BCEWithLogitsLoss"]
+        P["Model Evaluation Metrics: <br/>IoU and <br/>Dice Score"]
 
         L --> M --> N --> O --> P
     end
@@ -86,10 +84,10 @@ flowchart TD
     D --> L
 
     subgraph MO["4. MLOps | MLflow and Unity Catalog"]
-        Q["Experiment Tracking<br/>Parameters, Metrics and Artifacts"]
-        R["Model Registry<br/>Versioned Model Registration"]
-        S["Batch Inference<br/>Registered Models"]
-        T["Delta Tables<br/>Prediction Outputs"]
+        Q["Experiment Tracking: <br/>Parameters, Metrics and Artifacts"]
+        R["Model Registry: <br/>Versioned Model Registration"]
+        S["Batch Inference: <br/>Registered Models"]
+        T["Delta Tables: <br/>Prediction Outputs"]
 
         Q --> R --> S --> T
     end
