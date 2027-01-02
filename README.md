@@ -1,4 +1,4 @@
-# FireScope: Multimodal Wildfire Intelligence
+# FireScope: Multimodal Wildfire Data Platform
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Databricks](https://img.shields.io/badge/Databricks-Lakehouse-red)
 ![Machine Learning](https://img.shields.io/badge/ML-LightGBM%20%7C%20Random%20Forest-green)
